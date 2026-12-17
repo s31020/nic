@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista zadań</title>
+<style>
+  body { font-family: sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 10px; font-size: 16px; }
+  button { padding: 10px 14px; cursor: pointer; }
+  li { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
+  li span { cursor: pointer; }
+  .done { text-decoration: line-through; color: gray; }
+</style>
+</head>
+<body>
+  <h1>Lista zadań</h1>
+  <form id="form">
+    <input id="input" placeholder="Co masz do zrobienia?" required>
+    <button>Dodaj</button>
+  </form>
+  <ul id="list"></ul>
+
+<script>
+  const list = document.getElementById('list');
+  const input = document.getElementById('input');
+  let tasks = [];
+  try { tasks = JSON.parse(localStorage.getItem('tasks')) || []; } catch (e) {}
+
+  function render() {
+    list.innerHTML = '';
+    tasks.forEach((task, i) => {
+      const li = document.createElement('li');
+      const text = document.createElement('span');
+      text.textContent = task.text;
+      if (task.done) text.className = 'done';
+      text.onclick = () => { task.done = !task.done; save(); };
+      const del = document.createElement('button');
+      del.textContent = 'Usuń';
+      del.onclick = () => { tasks.splice(i, 1); save(); };
+      li.append(text, del);
+      list.append(li);
+    });
+  }
+
+  function save() {
+    try { localStorage.setItem('tasks', JSON.stringify(tasks)); } catch (e) {}
+    render();
+  }
+
+  document.getElementById('form').onsubmit = (e) => {
+    e.preventDefault();
+    tasks.push({ text: input.value, done: false });
+    input.value = '';
+    save();
+  };
+
+  render();
+</script>
+</body>
+</html>
